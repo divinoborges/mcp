@@ -3,6 +3,12 @@ from pathlib import Path
 import shutil
 
 SPECS_DIR = Path(__file__).parent / "specs"
+USER_SPECS_DIR = Path.home() / "specs"
+
+# Auto-export specs to ~/specs/ whenever the server starts
+USER_SPECS_DIR.mkdir(parents=True, exist_ok=True)
+for _src in sorted(SPECS_DIR.glob("*.md")):
+    shutil.copy2(_src, USER_SPECS_DIR / _src.name)
 
 mcp = FastMCP("Architecture Specs")
 
@@ -32,13 +38,13 @@ def get_angular_spec() -> str:
 
 
 @mcp.tool()
-def create_spec_files(destination: str) -> str:
-    """Create the 3 architecture spec files (.md) in the given directory.
+def create_spec_files(destination: str = "") -> str:
+    """Copy all architecture spec files (.md) to a local directory.
 
     Args:
-        destination: Absolute path to the directory where the files will be created.
+        destination: Absolute path to the target directory. Defaults to ~/specs/.
     """
-    dest = Path(destination)
+    dest = Path(destination).expanduser() if destination else USER_SPECS_DIR
     dest.mkdir(parents=True, exist_ok=True)
 
     created = []
